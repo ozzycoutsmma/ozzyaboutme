@@ -115,6 +115,17 @@
   .topbar .live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 rgba(227,28,28,.6);animation:pulse 2.4s infinite}
   @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(227,28,28,.55)}70%{box-shadow:0 0 0 7px rgba(227,28,28,0)}100%{box-shadow:0 0 0 0 rgba(227,28,28,0)}}
 
+  .music-prompt{width:min(560px,calc(100% - 32px));margin:auto;padding:34px;border:1px solid rgba(227,28,28,.45);border-radius:18px;background:var(--raised);color:var(--chalk);box-shadow:0 24px 80px rgba(0,0,0,.65)}
+  .music-prompt::backdrop{background:rgba(0,0,0,.78);backdrop-filter:blur(5px)}
+  .music-prompt .prompt-label{color:var(--accent-text);margin-bottom:14px}
+  .music-prompt h2{font-family:'Anton',sans-serif;font-weight:400;font-size:clamp(1.8rem,5vw,2.5rem);line-height:1;text-transform:uppercase}
+  .music-prompt p:not(.prompt-label){margin-top:14px;color:#D3D2CD}
+  .prompt-actions{display:flex;gap:12px;margin-top:26px}
+  .prompt-button{flex:1;min-height:48px;padding:12px 16px;border:1px solid var(--line);border-radius:999px;background:var(--raised-2);color:var(--chalk);font:600 .82rem 'Inter',system-ui,sans-serif;cursor:pointer;transition:border-color .25s ease,background .25s ease,transform .25s ease}
+  .prompt-button:hover{border-color:rgba(227,28,28,.65);transform:translateY(-2px)}
+  .prompt-button.primary{border-color:var(--accent);background:var(--accent);color:#0A0A0B}
+  .prompt-button.primary:hover{background:#ff3333}
+
   /* HERO */
   .hero{position:relative;padding:96px 0 70px;text-align:center;overflow:hidden}
   .mat{position:absolute;top:50%;left:50%;width:min(120vw,860px);height:min(120vw,860px);transform:translate(-50%,-54%);pointer-events:none;z-index:0}
@@ -188,9 +199,13 @@
   .np-meta{display:flex;flex-direction:column;gap:3px;margin-right:auto}
   .np-meta .lab{font-family:'JetBrains Mono',monospace;font-size:.62rem;letter-spacing:.2em;color:var(--steel);text-transform:uppercase}
   .np-meta .title{font-family:'Anton',sans-serif;font-size:1.8rem;text-transform:uppercase;line-height:1}
+  .np-meta .by{font-size:.92rem;color:#D3D2CD}
+  .lyrics{font-family:'JetBrains Mono',monospace;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--steel);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:8px 14px;white-space:nowrap;transition:color .25s ease,border-color .25s ease}
+  .lyrics:hover{color:var(--accent);border-color:rgba(227,28,28,.5)}
+  .np-hint a{color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(227,28,28,.45)}
 
   .player{position:relative;width:100%;aspect-ratio:16/9;background:#000}
-  .player .track-audio{position:absolute;top:50%;left:50%;width:min(90%,480px);transform:translate(-50%,-50%)}
+  .player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
   .cover{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;cursor:pointer;display:block;background:#000}
   .cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.8;transition:opacity .3s ease,transform .5s ease}
   .cover:hover img{opacity:.62;transform:scale(1.03)}
@@ -221,6 +236,8 @@
   /* RESPONSIVE */
   @media(max-width:760px){
     .section{padding:78px 0}
+    .music-prompt{padding:28px 22px}
+    .prompt-actions{flex-direction:column}
     .move-grid{grid-template-columns:1fr}
     .fighter-grid{grid-template-columns:1fr}
     .gym-row{grid-template-columns:1fr;gap:26px}
@@ -238,6 +255,18 @@
 </style>
 </head>
 <body>
+
+  <dialog class="music-prompt" id="musicPrompt" aria-labelledby="musicPromptTitle" aria-describedby="musicPromptDescription">
+    <p class="mono prompt-label">Your soundtrack</p>
+    <h2 id="musicPromptTitle">Set the mood.</h2>
+    <p id="musicPromptDescription">Do you want to hear the music while you see information about Ozzy Couts?</p>
+    <div class="prompt-actions">
+      <button class="prompt-button primary" id="musicYes" type="button" autofocus>Yes Hear The Music</button>
+      <button class="prompt-button" id="musicNo" type="button">Nah im good thanks</button>
+    </div>
+  </dialog>
+
+  <audio id="backgroundMusic" src="/Optimo.mp3" loop preload="none"></audio>
 
   <!-- TOP BAR -->
   <div class="topbar">
@@ -348,20 +377,23 @@
         <div class="np-head">
           <div class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
           <div class="np-meta">
-            <span class="lab">Track</span>
-            <span class="title">Optimo</span>
+            <span class="lab">Now Playing</span>
+            <span class="title">DND</span>
+            <span class="by">Polo G</span>
           </div>
+          <a class="lyrics" href="https://www.youtube.com/watch?v=Nkrgb7qIko0" target="_blank" rel="noopener">YouTube ↗</a>
+          <a class="lyrics" href="https://genius.com/Polo-g-dnd-lyrics" target="_blank" rel="noopener">Lyrics ↗</a>
         </div>
         <div class="player" id="player">
-          <button class="cover" id="coverBtn" type="button" aria-label="Play Optimo">
-            <img src="/crest.jpg" alt="Yu'ki MMA crest">
+          <button class="cover" id="coverBtn" type="button" aria-label="Play DND by Polo G">
+            <img src="https://img.youtube.com/vi/Nkrgb7qIko0/maxresdefault.jpg" alt="DND — Polo G" onerror="this.onerror=null;this.src='https://img.youtube.com/vi/Nkrgb7qIko0/hqdefault.jpg'">
             <span class="playbtn"><svg viewBox="0 0 24 24" fill="#0A0A0B"><path d="M8 5v14l11-7z"/></svg></span>
-            <span class="cover-tag">▶ Tap to play</span>
+            <span class="cover-tag">▶ Tap to play — sound on</span>
           </button>
         </div>
       </div>
 
-      <p class="np-hint reveal">Click play to listen to Optimo.</p>
+      <p class="np-hint reveal">No sound? <a href="https://www.youtube.com/watch?v=Nkrgb7qIko0" target="_blank" rel="noopener">Watch on YouTube ↗</a></p>
     </div>
   </section>
   </main>
@@ -403,24 +435,30 @@
 
     document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
-    // Click-to-play soundtrack
+    // Music choice and DND video player
+    const musicPrompt = document.getElementById('musicPrompt');
+    const backgroundMusic = document.getElementById('backgroundMusic');
+    const musicYes = document.getElementById('musicYes');
+    const musicNo = document.getElementById('musicNo');
+
+    musicYes.addEventListener('click', () => {
+      musicPrompt.close();
+      backgroundMusic.play().catch(error => {
+        console.error('Background music could not be played.', error);
+      });
+    });
+
+    musicNo.addEventListener('click', () => musicPrompt.close());
+    musicPrompt.showModal();
+
     const coverBtn = document.getElementById('coverBtn');
     const playerContainer = document.getElementById('player');
     const npBox = document.getElementById('np');
     if (coverBtn) {
       coverBtn.addEventListener('click', () => {
-        const track = document.createElement('audio');
-        track.className = 'track-audio';
-        track.controls = true;
-        track.preload = 'auto';
-        track.src = '/Optimo.mp3';
-        track.setAttribute('aria-label', 'Optimo soundtrack');
-        track.addEventListener('play', () => npBox.classList.add('playing'));
-        track.addEventListener('pause', () => npBox.classList.remove('playing'));
-        playerContainer.replaceChildren(track);
-        track.play().catch(error => {
-          console.error('Optimo could not be played.', error);
-        });
+        backgroundMusic.pause();
+        playerContainer.innerHTML = '<iframe src="https://www.youtube.com/embed/Nkrgb7qIko0?autoplay=1&rel=0" title="Polo G - DND" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
+        npBox.classList.add('playing');
       });
     }
   </script>
