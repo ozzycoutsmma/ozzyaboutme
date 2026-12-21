@@ -465,7 +465,11 @@
 
     document.addEventListener('pointerdown', resumeMusicOnInteraction, { passive: true });
     document.addEventListener('wheel', resumeMusicOnInteraction, { passive: true });
+    document.addEventListener('touchstart', resumeMusicOnInteraction, { passive: true });
+    document.addEventListener('touchend', resumeMusicOnInteraction, { passive: true });
+    document.addEventListener('click', resumeMusicOnInteraction);
     document.addEventListener('keydown', resumeMusicOnInteraction);
+    window.addEventListener('scroll', resumeMusicOnInteraction, { passive: true });
 
     musicToggle.addEventListener('click', () => {
       if (backgroundMusic.paused) {
