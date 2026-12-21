@@ -111,8 +111,12 @@
   .topbar{border-bottom:1px solid var(--line);position:relative;z-index:5}
   .topbar .wrap{display:flex;align-items:center;justify-content:space-between;padding:16px 28px}
   .topbar .brand{font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:.24em;text-transform:uppercase}
+  .topbar-actions{display:flex;align-items:center;gap:18px}
   .topbar .live{display:flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:.68rem;letter-spacing:.2em;color:var(--steel);text-transform:uppercase}
   .topbar .live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 rgba(227,28,28,.6);animation:pulse 2.4s infinite}
+  .music-toggle{display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--line);border-radius:50%;background:var(--raised);color:var(--chalk);cursor:pointer;transition:border-color .25s ease,color .25s ease,background .25s ease}
+  .music-toggle:hover{border-color:rgba(227,28,28,.6);color:var(--accent-text);background:var(--accent-soft)}
+  .music-toggle svg{width:18px;height:18px;fill:currentColor}
   @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(227,28,28,.55)}70%{box-shadow:0 0 0 7px rgba(227,28,28,0)}100%{box-shadow:0 0 0 0 rgba(227,28,28,0)}}
 
   /* HERO */
@@ -247,9 +251,16 @@
   <div class="topbar">
     <div class="wrap">
       <span class="brand">Ozzy · Yu'ki MMA</span>
-      <span class="live">Addi 💚</span>
+      <div class="topbar-actions">
+        <span class="live">Addi 💚</span>
+        <button class="music-toggle" id="musicToggle" type="button" aria-label="Mute background music" aria-pressed="false" title="Toggle background music">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4.03v8.05A4.5 4.5 0 0 0 16.5 12zM14 3.23v2.06a7 7 0 0 1 0 13.42v2.06a9 9 0 0 0 0-17.54z"/></svg>
+        </button>
+      </div>
     </div>
   </div>
+
+  <audio id="backgroundMusic" src="/Optimo.mp3" autoplay loop preload="auto"></audio>
 
   <!-- HERO -->
   <header class="hero">
@@ -414,9 +425,47 @@
     const coverBtn = document.getElementById('coverBtn');
     const playerContainer = document.getElementById('player');
     const npBox = document.getElementById('np');
+    const backgroundMusic = document.getElementById('backgroundMusic');
+    const musicToggle = document.getElementById('musicToggle');
+
+    const updateMusicToggle = () => {
+      const isPlaying = !backgroundMusic.paused && !backgroundMusic.muted;
+      musicToggle.setAttribute('aria-pressed', String(isPlaying));
+      musicToggle.setAttribute('aria-label', isPlaying ? 'Mute background music' : 'Play background music');
+      musicToggle.innerHTML = isPlaying
+        ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4.03v8.05A4.5 4.5 0 0 0 16.5 12zM14 3.23v2.06a7 7 0 0 1 0 13.42v2.06a9 9 0 0 0 0-17.54z"/></svg>'
+        : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm13.59 3 2.7 2.71-1.42 1.41-2.7-2.7-2.7 2.7-1.42-1.41 2.71-2.71-2.71-2.71 1.42-1.41 2.7 2.7 2.7-2.7 1.42 1.41L16.59 12z"/></svg>';
+    };
+
+    backgroundMusic.addEventListener('play', updateMusicToggle);
+    backgroundMusic.addEventListener('pause', updateMusicToggle);
+    backgroundMusic.addEventListener('volumechange', updateMusicToggle);
+
+    musicToggle.addEventListener('click', () => {
+      if (backgroundMusic.paused) {
+        backgroundMusic.muted = false;
+        backgroundMusic.play().catch(error => {
+          if (error.name !== 'NotAllowedError') {
+            console.error('Background music could not be played.', error);
+          }
+          updateMusicToggle();
+        });
+      } else {
+        backgroundMusic.muted = !backgroundMusic.muted;
+        updateMusicToggle();
+      }
+    });
+
+    backgroundMusic.play().catch(error => {
+      if (error.name !== 'NotAllowedError') {
+        console.error('Background music could not be played.', error);
+      }
+      updateMusicToggle();
+    });
 
     if (coverBtn) {
       coverBtn.addEventListener('click', () => {
+        backgroundMusic.pause();
         playerContainer.innerHTML = '<iframe src="https://www.youtube.com/embed/Nkrgb7qIko0?autoplay=1&rel=0" title="Polo G - DND" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
         npBox.classList.add('playing');
       });
