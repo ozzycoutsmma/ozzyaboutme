@@ -447,27 +447,37 @@
     backgroundMusic.addEventListener('pause', updateMusicToggle);
     backgroundMusic.addEventListener('volumechange', updateMusicToggle);
 
+    const startBackgroundMusic = () => {
+      if (backgroundMusic.muted || !backgroundMusic.paused || npBox.classList.contains('playing')) return;
+
+      backgroundMusic.play().catch(error => {
+        if (error.name !== 'NotAllowedError' && error.name !== 'AbortError') {
+          console.error('Background music could not be played.', error);
+        }
+        updateMusicToggle();
+      });
+    };
+
+    const resumeMusicOnInteraction = event => {
+      if (musicToggle.contains(event.target) || coverBtn?.contains(event.target)) return;
+      startBackgroundMusic();
+    };
+
+    document.addEventListener('pointerdown', resumeMusicOnInteraction, { passive: true });
+    document.addEventListener('wheel', resumeMusicOnInteraction, { passive: true });
+    document.addEventListener('keydown', resumeMusicOnInteraction);
+
     musicToggle.addEventListener('click', () => {
       if (backgroundMusic.paused) {
         backgroundMusic.muted = false;
-        backgroundMusic.play().catch(error => {
-          if (error.name !== 'NotAllowedError') {
-            console.error('Background music could not be played.', error);
-          }
-          updateMusicToggle();
-        });
+        startBackgroundMusic();
       } else {
         backgroundMusic.muted = !backgroundMusic.muted;
         updateMusicToggle();
       }
     });
 
-    backgroundMusic.play().catch(error => {
-      if (error.name !== 'NotAllowedError') {
-        console.error('Background music could not be played.', error);
-      }
-      updateMusicToggle();
-    });
+    startBackgroundMusic();
 
     if (coverBtn) {
       coverBtn.addEventListener('click', () => {
